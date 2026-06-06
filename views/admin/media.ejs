@@ -1,0 +1,60 @@
+<h2 class="mb-4"><i class="bi bi-image"></i> 媒体库</h2>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <form action="/admin/media/upload" method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+      <div class="col-md-8">
+        <label class="form-label">上传文件</label>
+        <input type="file" name="file" class="form-control" accept="image/*,.pdf,.doc,.docx,.txt,.zip" required>
+        <div class="form-text">支持图片、PDF、文档、压缩包，最大10MB</div>
+      </div>
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-cloud-upload"></i> 上传
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <% if (media.length === 0) { %>
+      <p class="text-muted">暂无媒体文件</p>
+    <% } else { %>
+      <div class="row">
+        <% media.forEach(m => { %>
+          <div class="col-md-3 col-sm-4 col-6 mb-3">
+            <div class="card h-100">
+              <% if (m.mime_type && m.mime_type.startsWith('image/')) { %>
+                <img src="<%= m.path %>" class="card-img-top" style="height:150px;object-fit:cover;" alt="<%= m.original_name %>">
+              <% } else { %>
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height:150px;">
+                  <i class="bi bi-file-earmark-text fs-1 text-secondary"></i>
+                </div>
+              <% } %>
+              <div class="card-body p-2">
+                <small class="text-truncate d-block" title="<%= m.original_name %>"><%= m.original_name %></small>
+                <small class="text-muted"><%= (m.size / 1024).toFixed(1) %> KB</small>
+                <div class="mt-2 d-flex gap-1">
+                  <a href="<%= m.path %>" target="_blank" class="btn btn-sm btn-outline-primary" title="查看">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  <button class="btn btn-sm btn-outline-secondary copy-btn" data-url="<%= m.path %>" title="复制链接">
+                    <i class="bi bi-clipboard"></i>
+                  </button>
+                  <form action="/admin/media/<%= m.id %>/delete" method="post" class="d-inline" onsubmit="return confirm('确定删除该文件？')">
+                    <button class="btn btn-sm btn-outline-danger" title="删除">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+      <%- include('../partials/pagination', { currentPage, totalPages }) %>
+    <% } %>
+  </div>
+</div>

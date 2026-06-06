@@ -1,0 +1,176 @@
+<h2 class="mb-4"><i class="bi bi-speedometer2"></i> 仪表盘</h2>
+
+<div class="row">
+  <div class="col-md-3 mb-3">
+    <div class="card text-bg-primary">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h6 class="card-title">文章总数</h6>
+            <h2 class="mb-0"><%= articleStats.totalArticles %></h2>
+          </div>
+          <i class="bi bi-file-earmark-text fs-1"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="card text-bg-success">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h6 class="card-title">已发布</h6>
+            <h2 class="mb-0"><%= articleStats.publishedArticles %></h2>
+          </div>
+          <i class="bi bi-check-circle fs-1"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="card text-bg-warning">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h6 class="card-title">草稿</h6>
+            <h2 class="mb-0"><%= articleStats.draftArticles %></h2>
+          </div>
+          <i class="bi bi-pencil fs-1"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="card text-bg-info">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h6 class="card-title">用户</h6>
+            <h2 class="mb-0"><%= userCount %></h2>
+          </div>
+          <i class="bi bi-people fs-1"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-2 mb-3">
+    <div class="card text-bg-secondary">
+      <div class="card-body text-center">
+        <h6>分类</h6>
+        <h3><%= categoryCount %></h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-2 mb-3">
+    <div class="card text-bg-secondary">
+      <div class="card-body text-center">
+        <h6>标签</h6>
+        <h3><%= tagCount %></h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-2 mb-3">
+    <div class="card text-bg-secondary">
+      <div class="card-body text-center">
+        <h6>评论</h6>
+        <h3><%= commentCount %></h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-2 mb-3">
+    <div class="card text-bg-danger">
+      <div class="card-body text-center">
+        <h6>待审核</h6>
+        <h3><%= pendingCommentCount %></h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-2 mb-3">
+    <div class="card text-bg-secondary">
+      <div class="card-body text-center">
+        <h6>媒体文件</h6>
+        <h3><%= mediaStats.count %></h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-2 mb-3">
+    <div class="card text-bg-secondary">
+      <div class="card-body text-center">
+        <h6>存储空间</h6>
+        <h3><%= (mediaStats.totalSize / 1024 / 1024).toFixed(1) %>MB</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if (authorStats) { %>
+<div class="card mb-4">
+  <div class="card-header bg-info text-white"><strong>我的统计</strong></div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-4 text-center">
+        <h4><%= authorStats.total %></h4>
+        <small class="text-muted">总文章</small>
+      </div>
+      <div class="col-4 text-center">
+        <h4><%= authorStats.published %></h4>
+        <small class="text-muted">已发布</small>
+      </div>
+      <div class="col-4 text-center">
+        <h4><%= authorStats.draft %></h4>
+        <small class="text-muted">草稿</small>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>最近文章</strong>
+    <a href="/articles/create" class="btn btn-sm btn-primary">
+      <i class="bi bi-plus-circle"></i> 写文章
+    </a>
+  </div>
+  <div class="card-body">
+    <% if (recentArticles.length === 0) { %>
+      <p class="text-muted">暂无文章</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>标题</th>
+              <th>作者</th>
+              <th>状态</th>
+              <th>阅读</th>
+              <th>发布时间</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% recentArticles.forEach(a => { %>
+              <tr>
+                <td><a href="/article/<%= a.slug %>"><%= a.title %></a></td>
+                <td><%= a.author_name %></td>
+                <td>
+                  <% if (a.status === 'published') { %>
+                    <span class="badge bg-success">已发布</span>
+                  <% } else if (a.status === 'draft') { %>
+                    <span class="badge bg-warning">草稿</span>
+                  <% } else { %>
+                    <span class="badge bg-secondary">归档</span>
+                  <% } %>
+                </td>
+                <td><%= a.views %></td>
+                <td><%= a.published_at ? new Date(a.published_at).toLocaleDateString('zh-CN') : '-' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>

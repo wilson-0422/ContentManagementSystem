@@ -1,0 +1,213 @@
+<h2 class="mb-4"><i class="bi bi-tags"></i> 分类与标签管理</h2>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong><i class="bi bi-folder"></i> 分类列表</strong>
+        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+          <i class="bi bi-plus-circle"></i> 添加分类
+        </button>
+      </div>
+      <div class="card-body">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>名称</th>
+              <th>别名</th>
+              <th>文章数</th>
+              <th>排序</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (categories.length === 0) { %>
+              <tr><td colspan="5" class="text-muted">暂无分类</td></tr>
+            <% } %>
+            <% categories.forEach(cat => { %>
+              <tr>
+                <td><%= cat.name %></td>
+                <td><code><%= cat.slug %></code></td>
+                <td><span class="badge bg-secondary"><%= cat.article_count %></span></td>
+                <td><%= cat.sort_order %></td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editCategoryModal<%= cat.id %>">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <form action="/admin/categories/<%= cat.id %>/delete" method="post" class="d-inline" onsubmit="return confirm('确定删除该分类？文章将被取消分类。')">
+                      <button class="btn btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong><i class="bi bi-tag"></i> 标签列表</strong>
+        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addTagModal">
+          <i class="bi bi-plus-circle"></i> 添加标签
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-2">
+          <% const Tag = require('../../models/Tag'); const tags = Tag.findAll(); %>
+          <% if (tags.length === 0) { %>
+            <p class="text-muted">暂无标签</p>
+          <% } %>
+          <% tags.forEach(tag => { %>
+            <div class="border rounded px-3 py-2 tag-item">
+              <span><%= tag.name %></span>
+              <span class="badge bg-secondary ms-1"><%= tag.article_count %></span>
+              <div class="mt-1">
+                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editTagModal<%= tag.id %>">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <form action="/admin/tags/<%= tag.id %>/delete" method="post" class="d-inline" onsubmit="return confirm('确定删除该标签？')">
+                  <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="addCategoryModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="/admin/categories" method="post">
+        <div class="modal-header">
+          <h5 class="modal-title">添加分类</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">名称</label>
+            <input type="text" name="name" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">描述</label>
+            <textarea name="description" class="form-control" rows="2"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">父分类</label>
+            <select name="parentId" class="form-select">
+              <option value="">无</option>
+              <% categories.forEach(cat => { %>
+                <option value="<%= cat.id %>"><%= cat.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">排序</label>
+            <input type="number" name="sortOrder" class="form-control" value="0">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary">创建</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<% categories.forEach(cat => { %>
+<div class="modal fade" id="editCategoryModal<%= cat.id %>" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="/admin/categories/<%= cat.id %>" method="post">
+        <div class="modal-header">
+          <h5 class="modal-title">编辑分类: <%= cat.name %></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">名称</label>
+            <input type="text" name="name" class="form-control" value="<%= cat.name %>" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">描述</label>
+            <textarea name="description" class="form-control" rows="2"><%= cat.description || '' %></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">父分类</label>
+            <select name="parentId" class="form-select">
+              <option value="">无</option>
+              <% categories.filter(c => c.id !== cat.id).forEach(c => { %>
+                <option value="<%= c.id %>" <%= cat.parent_id === c.id ? 'selected' : '' %>><%= c.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">排序</label>
+            <input type="number" name="sortOrder" class="form-control" value="<%= cat.sort_order %>">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary">保存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<% }) %>
+
+<div class="modal fade" id="addTagModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="/admin/tags" method="post">
+        <div class="modal-header">
+          <h5 class="modal-title">添加标签</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">名称</label>
+            <input type="text" name="name" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary">创建</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<% const tags2 = require('../../models/Tag').findAll(); tags2.forEach(tag => { %>
+<div class="modal fade" id="editTagModal<%= tag.id %>" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="/admin/tags/<%= tag.id %>" method="post">
+        <div class="modal-header">
+          <h5 class="modal-title">编辑标签: <%= tag.name %></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">名称</label>
+            <input type="text" name="name" class="form-control" value="<%= tag.name %>" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary">保存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<% }) %>

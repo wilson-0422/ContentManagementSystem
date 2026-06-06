@@ -1,0 +1,126 @@
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <article>
+        <header class="mb-4">
+          <h1 class="display-5"><%= article.title %></h1>
+          <div class="text-muted mb-3">
+            <span><i class="bi bi-person"></i> <%= article.author_display || article.author_name %></span>
+            <span class="mx-2">|</span>
+            <span><i class="bi bi-calendar"></i> <%= new Date(article.published_at || article.created_at).toLocaleString('zh-CN') %></span>
+            <span class="mx-2">|</span>
+            <span><i class="bi bi-eye"></i> <%= article.views %> 次阅读</span>
+            <% if (article.category_name) { %>
+              <span class="mx-2">|</span>
+              <span><i class="bi bi-folder"></i> <a href="/categories/<%= article.category_slug %>" class="text-muted"><%= article.category_name %></a></span>
+            <% } %>
+          </div>
+          <% if (article.tags && article.tags.length > 0) { %>
+            <div class="mb-3">
+              <% article.tags.forEach(tag => { %>
+                <a href="/tags/<%= tag.slug %>" class="badge bg-secondary text-decoration-none me-1"><%= tag.name %></a>
+              <% }) %>
+            </div>
+          <% } %>
+        </header>
+
+        <% if (article.featured_image) { %>
+          <div class="mb-4">
+            <img src="<%= article.featured_image %>" class="img-fluid rounded" alt="<%= article.title %>">
+          </div>
+        <% } %>
+
+        <div class="article-content mb-5">
+          <%- article.content %>
+        </div>
+      </article>
+
+      <section class="comments-section mb-5">
+        <h4 class="mb-4"><i class="bi bi-chat-dots"></i> 评论 (<%= comments.length %>)</h4>
+
+        <% if (comments.length > 0) { %>
+          <% comments.forEach(comment => { %>
+            <div class="card mb-3">
+              <div class="card-body">
+                <div class="d-flex justify-content-between">
+                  <h6 class="card-subtitle mb-2 text-primary">
+                    <i class="bi bi-person-circle"></i> <%= comment.author_name %>
+                  </h6>
+                  <small class="text-muted"><%= new Date(comment.created_at).toLocaleString('zh-CN') %></small>
+                </div>
+                <p class="card-text"><%= comment.content %></p>
+              </div>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <p class="text-muted">暂无评论，来抢沙发吧！</p>
+        <% } %>
+
+        <div class="card mt-4">
+          <div class="card-header bg-light">
+            <strong>发表评论</strong>
+          </div>
+          <div class="card-body">
+            <form action="/comments" method="post">
+              <input type="hidden" name="articleId" value="<%= article.id %>">
+              <% if (!currentUser) { %>
+                <div class="mb-3">
+                  <label class="form-label">昵称</label>
+                  <input type="text" name="authorName" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">邮箱（不公开）</label>
+                  <input type="email" name="authorEmail" class="form-control">
+                </div>
+              <% } else { %>
+                <input type="hidden" name="authorName" value="<%= currentUser.display_name || currentUser.username %>">
+                <input type="hidden" name="authorEmail" value="<%= currentUser.email %>">
+              <% } %>
+              <div class="mb-3">
+                <label class="form-label">评论内容</label>
+                <textarea name="content" class="form-control" rows="3" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">提交评论</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-lg-4">
+      <% if (relatedArticles && relatedArticles.length > 0) { %>
+        <div class="card mb-4">
+          <div class="card-header bg-primary text-white">
+            <i class="bi bi-link-45deg"></i> 相关文章
+          </div>
+          <div class="card-body">
+            <ul class="list-unstyled mb-0">
+              <% relatedArticles.forEach(ra => { %>
+                <li class="mb-2">
+                  <a href="/article/<%= ra.slug %>" class="text-decoration-none"><%= ra.title %></a>
+                  <br><small class="text-muted"><%= new Date(ra.published_at).toLocaleDateString('zh-CN') %></small>
+                </li>
+              <% }) %>
+            </ul>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <i class="bi bi-info-circle"></i> 文章信息
+        </div>
+        <div class="card-body">
+          <ul class="list-unstyled mb-0">
+            <li class="mb-2"><strong>作者:</strong> <%= article.author_display || article.author_name %></li>
+            <li class="mb-2"><strong>发布时间:</strong> <%= new Date(article.published_at || article.created_at).toLocaleString('zh-CN') %></li>
+            <li class="mb-2"><strong>阅读量:</strong> <%= article.views %></li>
+            <% if (article.category_name) { %>
+              <li class="mb-2"><strong>分类:</strong> <a href="/categories/<%= article.category_slug %>"><%= article.category_name %></a></li>
+            <% } %>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,88 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2><i class="bi bi-file-earmark-text"></i> 文章管理</h2>
+  <a href="/articles/create" class="btn btn-primary">
+    <i class="bi bi-plus-circle"></i> 创建文章
+  </a>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <form class="row g-2" method="get">
+      <div class="col-md-4">
+        <input type="text" name="search" class="form-control" placeholder="搜索标题..." value="<%= search || '' %>">
+      </div>
+      <div class="col-md-3">
+        <select name="status" class="form-select">
+          <option value="">全部状态</option>
+          <option value="published" <%= currentStatus === 'published' ? 'selected' : '' %>>已发布</option>
+          <option value="draft" <%= currentStatus === 'draft' ? 'selected' : '' %>>草稿</option>
+          <option value="archived" <%= currentStatus === 'archived' ? 'selected' : '' %>>归档</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-primary w-100">筛选</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <% if (articles.length === 0) { %>
+      <p class="text-muted">暂无文章</p>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>标题</th>
+              <th>分类</th>
+              <th>作者</th>
+              <th>状态</th>
+              <th>阅读</th>
+              <th>更新时间</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% articles.forEach(a => { %>
+              <tr>
+                <td><%= a.id %></td>
+                <td>
+                  <a href="/article/<%= a.slug %>" target="_blank"><%= a.title %></a>
+                </td>
+                <td><%= a.category_name || '-' %></td>
+                <td><%= a.author_name %></td>
+                <td>
+                  <% if (a.status === 'published') { %>
+                    <span class="badge bg-success">已发布</span>
+                  <% } else if (a.status === 'draft') { %>
+                    <span class="badge bg-warning">草稿</span>
+                  <% } else { %>
+                    <span class="badge bg-secondary">归档</span>
+                  <% } %>
+                </td>
+                <td><%= a.views %></td>
+                <td><%= new Date(a.updated_at).toLocaleDateString('zh-CN') %></td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <a href="/articles/<%= a.id %>/edit" class="btn btn-outline-primary">
+                      <i class="bi bi-pencil"></i>
+                    </a>
+                    <form action="/articles/<%= a.id %>/delete" method="post" class="d-inline" onsubmit="return confirm('确定删除这篇文章吗？')">
+                      <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <%- include('../partials/pagination', { currentPage, totalPages, queryString: (search ? 'search=' + search + '&' : '') + (currentStatus ? 'status=' + currentStatus : '') }) %>
+    <% } %>
+  </div>
+</div>

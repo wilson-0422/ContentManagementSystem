@@ -1,0 +1,106 @@
+<h2 class="mb-4"><i class="bi bi-people"></i> 用户管理</h2>
+
+<div class="card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>用户名</th>
+            <th>显示名称</th>
+            <th>邮箱</th>
+            <th>角色</th>
+            <th>状态</th>
+            <th>注册时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% users.forEach(user => { %>
+            <tr>
+              <td><%= user.id %></td>
+              <td><%= user.username %></td>
+              <td><%= user.display_name %></td>
+              <td><%= user.email %></td>
+              <td>
+                <% if (user.role === 'admin') { %>
+                  <span class="badge bg-danger">管理员</span>
+                <% } else if (user.role === 'editor') { %>
+                  <span class="badge bg-primary">编辑</span>
+                <% } else { %>
+                  <span class="badge bg-secondary">作者</span>
+                <% } %>
+              </td>
+              <td>
+                <% if (user.is_active) { %>
+                  <span class="badge bg-success">活跃</span>
+                <% } else { %>
+                  <span class="badge bg-danger">禁用</span>
+                <% } %>
+              </td>
+              <td><%= new Date(user.created_at).toLocaleDateString('zh-CN') %></td>
+              <td>
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editUserModal<%= user.id %>">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <% if (currentUser.id !== user.id) { %>
+                  <form action="/admin/users/<%= user.id %>/delete" method="post" class="d-inline" onsubmit="return confirm('确定删除该用户吗？')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<% users.forEach(user => { %>
+<div class="modal fade" id="editUserModal<%= user.id %>" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="/admin/users/<%= user.id %>" method="post">
+        <div class="modal-header">
+          <h5 class="modal-title">编辑用户 - <%= user.username %></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">邮箱</label>
+            <input type="email" name="email" class="form-control" value="<%= user.email %>">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">显示名称</label>
+            <input type="text" name="displayName" class="form-control" value="<%= user.display_name %>">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">角色</label>
+            <select name="role" class="form-select">
+              <option value="author" <%= user.role === 'author' ? 'selected' : '' %>>作者</option>
+              <option value="editor" <%= user.role === 'editor' ? 'selected' : '' %>>编辑</option>
+              <option value="admin" <%= user.role === 'admin' ? 'selected' : '' %>>管理员</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">简介</label>
+            <textarea name="bio" class="form-control" rows="2"><%= user.bio || '' %></textarea>
+          </div>
+          <div class="mb-3 form-check">
+            <input type="checkbox" name="isActive" class="form-check-input" value="1" <%= user.is_active ? 'checked' : '' %>>
+            <label class="form-check-label">活跃状态</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary">保存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<% }) %>
